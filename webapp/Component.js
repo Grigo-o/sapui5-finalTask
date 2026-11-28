@@ -1,26 +1,39 @@
-sap.ui.define([
+sap.ui.define(
+  [
     "sap/ui/core/UIComponent",
-    "master/model/models"
-], (UIComponent, models) => {
+    "sap/ui/model/json/JSONModel",
+    "master/model/models",
+  ],
+  (UIComponent, JSONModel, models) => {
     "use strict";
 
+    const LAYOUTS = {
+      RouteMain: "OneColumn",
+      RouteCreate: "TwoColumnsMidExpanded",
+      RouteObject: "TwoColumnsMidExpanded",
+    };
+
     return UIComponent.extend("master.Component", {
-        metadata: {
-            manifest: "json",
-            interfaces: [
-                "sap.ui.core.IAsyncContentCreation"
-            ]
-        },
+      metadata: {
+        manifest: "json",
+        interfaces: ["sap.ui.core.IAsyncContentCreation"],
+      },
 
-        init() {
-            // call the base component's init function
-            UIComponent.prototype.init.apply(this, arguments);
+      init() {
+        UIComponent.prototype.init.apply(this, arguments);
 
-            // set the device model
-            this.setModel(models.createDeviceModel(), "device");
+        this.setModel(models.createDeviceModel(), "device");
+        this.setModel(new JSONModel({ layout: "OneColumn" }), "appView");
 
-            // enable routing
-            this.getRouter().initialize();
-        }
+        const oRouter = this.getRouter();
+        oRouter.attachRouteMatched((oEvent) => {
+          this.getModel("appView").setProperty(
+            "/layout",
+            LAYOUTS[oEvent.getParameter("name")] || "OneColumn",
+          );
+        });
+        oRouter.initialize();
+      },
     });
-});
+  },
+);
