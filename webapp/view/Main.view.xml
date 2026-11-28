@@ -1,6 +1,50 @@
-<mvc:View controllerName="master.controller.Main"
+<mvc:View
+    controllerName="master.controller.Main"
     xmlns:mvc="sap.ui.core.mvc"
-    xmlns="sap.m">
-    <Page id="page" title="{i18n>title}">
+    xmlns="sap.m"
+>
+    <Page
+        id="masterPage"
+        title="{i18n>productsTitle}"
+    >
+        <headerContent>
+            <Button
+                id="createBtn"
+                icon="sap-icon://add"
+                text="{i18n>create}"
+                type="Emphasized"
+                press=".onCreate"
+            />
+        </headerContent>
+        <subHeader>
+            <OverflowToolbar id="masterToolbar">
+                <SearchField
+                    id="productSearch"
+                    width="100%"
+                    placeholder="{i18n>productNamePlaceholder}"
+                    liveChange=".onSearch"
+                    search=".onSearch"
+                />
+            </OverflowToolbar>
+        </subHeader>
+        <content>
+            <List
+                id="productsList"
+                items="{path: 'odataV2Model>/Products', sorter: {path: 'Name'}}"
+                mode="SingleSelectMaster"
+                growing="true"
+                growingThreshold="20"
+                noDataText="{i18n>noProducts}"
+                selectionChange=".onSelectionChange"
+                updateFinished=".onUpdateFinished"
+            >
+                <StandardListItem
+                    id="productItem"
+                    title="{odataV2Model>Name}"
+                    description="{odataV2Model>Description}"
+                    info="{odataV2Model>Price}"
+                />
+            </List>
+        </content>
     </Page>
 </mvc:View>
